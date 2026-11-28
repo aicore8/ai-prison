@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.2](https://github.com/aicore8/ai-prison/compare/v0.3.1...v0.3.2) (2026-11-28)
+
+
+### Performance
+
+* **prison:** count the sentence down on the client; write it on a change, every 5 minutes and at stop ([2f87539](https://github.com/aicore8/ai-prison/commit/2f875395f5030156b57dc9f7fcc40dc33e1882a3))
+
 ## [0.3.1](https://github.com/aicore8/ai-prison/compare/v0.3.0...v0.3.1) (2026-11-18)
 
 
