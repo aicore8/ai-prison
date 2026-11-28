@@ -14,8 +14,10 @@ import {
 /** ai-prison's contracts and panel content. No natives. */
 
 export const EVENTS = {
-  /** Server -> client: (minutes) the sentence left, 0 = free (sent on load, each minute, release). */
+  /** Server -> client: (seconds) the sentence left, 0 = free (sent on load, jail, a change, release); the client counts down. */
   state: "ai-prison:client:state",
+  /** Callback: () the seconds left (0 = free), asked once when the client script starts. */
+  stateRequest: "ai-prison:stateRequest",
   /** Server -> client: (point: Vec4) teleport (into a cell, back inside after an escape, out at release). */
   move: "ai-prison:client:move",
   /** Action (ActionResult): (taskId) prison work: the server runs the progress bar, then takes minutes off. */

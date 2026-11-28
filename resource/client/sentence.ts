@@ -1,9 +1,11 @@
 import {
+  every,
   notify,
   onServerEvent,
   player,
   radial,
   resourceExport,
+  triggerServerCallback,
 } from "@aicore8/lib/client";
 import { readVec4, waitFor } from "@aicore8/lib/shared";
 import { Locale } from "common";
@@ -11,24 +13,48 @@ import { EVENTS } from "common/prison";
 import { points } from "./points";
 
 const core = resourceExport("ai-core");
-/** Minutes of sentence left, as the server says (0 = free). */
-let minutes = 0;
-export const jailed = () => minutes > 0;
+/** Game timer of the release as the server last said (0 = free); the countdown runs on this client's clock. */
+let releaseAt = 0;
+/** The whole minutes last shown (notices at every 10 and in the last 5). */
+let shown = 0;
+export const jailed = () => releaseAt > 0;
+/** Minutes left, rounded up; at least 1 until the server says the player is free. */
+const minutesLeft = () =>
+  jailed() ? Math.max(1, Math.ceil((releaseAt - GetGameTimer()) / 60_000)) : 0;
+
+function show(): void {
+  const left = minutesLeft();
+  if (left === shown) return;
+  shown = left;
+  if (left > 0 && (left <= 5 || left % 10 === 0))
+    notify(Locale("PRISON_TIME_LEFT", left), "info");
+}
+
+const clock = every(1000, show, { active: false, name: "sentence" });
+
+function setLeft(seconds: number): void {
+  const was = jailed();
+  releaseAt = seconds > 0 ? GetGameTimer() + seconds * 1000 : 0;
+  if (was !== jailed()) {
+    points.refresh();
+    radial.refresh();
+  }
+  clock.set(jailed());
+  show();
+}
 
 onServerEvent(
   EVENTS.state,
-  { args: ([m]) => (typeof m === "number" && m >= 0 ? [Math.floor(m)] : null) },
-  (left) => {
-    const was = minutes;
-    minutes = left;
-    if (was !== left) {
-      points.refresh();
-      radial.refresh();
-    }
-    if (left > 0 && left !== was && (left <= 5 || left % 10 === 0))
-      notify(Locale("PRISON_TIME_LEFT", left), "info");
-  },
+  { args: ([s]) => (typeof s === "number" && s >= 0 ? [Math.floor(s)] : null) },
+  setLeft,
 );
+
+// The snapshot once at start: after a restart of ai-prison the pushes went out before this script ran.
+triggerServerCallback(EVENTS.stateRequest)
+  .then((s) => {
+    if (typeof s === "number" && s > 0 && !jailed()) setLeft(Math.floor(s));
+  })
+  .catch(() => undefined);
 
 // The spawn may still be running when a sentence continues after a login: move once the character stands.
 onServerEvent(
@@ -52,5 +78,5 @@ radial.add({
   label: Locale("PRISON_RADIAL"),
   icon: "clock",
   canShow: jailed,
-  onPressed: () => notify(Locale("PRISON_TIME_LEFT", minutes), "info"),
+  onPressed: () => notify(Locale("PRISON_TIME_LEFT", minutesLeft()), "info"),
 });

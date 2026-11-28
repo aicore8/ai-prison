@@ -2,16 +2,20 @@ import {
   addCommand,
   every,
   onCharacter,
+  onClientCallback,
+  onStop,
   registerExport,
 } from "@aicore8/lib/server";
 import { CORE } from "@aicore8/shared";
 import { Locale } from "common";
-import { META } from "common/prison";
+import { EVENTS, META } from "common/prison";
 import { sentences } from "./sentences";
 import "./area";
 
-every(60_000, () => sentences.tick(), { name: "sentences" });
-every(10_000, () => sentences.checkEscapes(), { name: "escapes" });
+every(10_000, () => sentences.pass(), { name: "sentences" });
+onStop(() => sentences.saveAll());
+// A client script that starts late (a restart of ai-prison) missed the pushes: it asks once.
+onClientCallback(EVENTS.stateRequest, (source) => sentences.secondsOf(source));
 
 onCharacter({
   loaded: (source) => sentences.load(source),
