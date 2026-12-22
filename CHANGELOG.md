@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.3](https://github.com/aicore8/ai-prison/compare/v0.3.2...v0.3.3) (2026-12-22)
+
+
+### Documentation
+
+* **rules:** match the note to the current code ([8595c2b](https://github.com/aicore8/ai-prison/commit/8595c2b3fd63d2e17a466531dfded76351e1bfa8))
+
 ## [0.3.2](https://github.com/aicore8/ai-prison/compare/v0.3.1...v0.3.2) (2026-11-28)
 
 
